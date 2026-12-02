@@ -26,7 +26,8 @@ function startCollector() {
 
 function runApp(args, env) {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, args, { cwd: fixtures, env: { ...process.env, ...env }, stdio: 'pipe' })
+    const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(OTEL_|RASTRO_)/.test(key)))
+    const child = spawn(process.execPath, args, { cwd: fixtures, env: { ...cleanEnv, ...env }, stdio: 'pipe' })
     let output = ''
     child.stdout.on('data', (d) => (output += d))
     child.stderr.on('data', (d) => (output += d))
@@ -153,3 +154,36 @@ test('coletor fora do ar não derruba nem trava a app', async () => {
   assert.equal(result.signal, 'SIGTERM', result.output)
   assert.ok(Date.now() - started < 5_000, 'encerramento limitado pelo timeout de shutdown')
 })
+
+for (const framework of ['hono', 'express4', 'express', 'fastify']) {
+  test(`${framework}: exporta logs sem URL bruta, credenciais ou mensagens privadas`, async () => {
+    const { server, received, port } = await startCollector()
+    try {
+      const result = await runApp(['--import', '@rodrigoclc/rastro/register', 'frameworks.mjs', framework], {
+        OTEL_SERVICE_NAME: 'mostarda-test',
+        OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: `http://127.0.0.1:${port}/v1/logs`,
+        OTEL_EXPORTER_OTLP_LOGS_HEADERS: 'Authorization=Basic%20dGVzdDp0ZXN0',
+        RASTRO_LOGS: 'true',
+        RASTRO_METRICS: 'false',
+        RASTRO_TRACES: 'false',
+      })
+      assert.equal(result.code, 0, result.output)
+      assert.equal(received.traces.length + received.metrics.length, 0)
+      assert.ok(received.headers.length > 0)
+      assert.ok(received.headers.every((h) => h === 'Basic dGVzdDp0ZXN0'))
+      const events = logRecords(received).filter((item) => attr(item, 'event.name') === 'http.request.completed')
+      assert.equal(events.length, 3, 'a rota de health não deve virar log')
+      assert.equal(attr(events[0], 'http.route'), '/items/:id')
+      assert.equal(attr(events[1], 'http.route'), undefined)
+      assert.deepEqual(events.map((item) => Number(attr(item, 'http.response.status_code'))), [200, 404, 500])
+      assert.deepEqual(events.map((item) => item.severityText), ['INFO', 'WARN', 'ERROR'])
+      assert.ok(events.every((item) => Number(attr(item, 'rastro.duration_ms')) >= 0))
+      assert.doesNotMatch(JSON.stringify(received.logs), /customer-secret-id|query-secret|header-secret|missing-url-secret|health-secret|sensitive-error-detail/)
+      if (framework === 'hono') {
+        assert.ok(logRecords(received).some((item) => attr(item, 'error.type') === 'SimulatedProviderError'))
+      }
+    } finally {
+      server.close()
+    }
+  })
+}
