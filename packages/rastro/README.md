@@ -178,3 +178,49 @@ pnpm test   # build + testes em ESM e CommonJS com um coletor falso
 ```
 
 Para publicar uma versão nova, atualize `version` no `package.json`, faça merge na `main` e crie a tag `v<versão>`. O GitHub Actions roda os testes e publica no npm.
+
+## Hono, Express e Fastify
+
+Válido para Hono 4 (desde 4.8), Express 4/5 e Fastify 5 em Node.js. Inicialize
+o SDK antes da aplicação: `node --import @rodrigoclc/rastro/register dist/server.js`
+(ou `node -r @rodrigoclc/rastro/register server.cjs`).
+
+Instale o adaptador **antes** das rotas (escolha apenas o do seu framework):
+
+```ts
+// Hono
+import { createHonoMiddleware } from '@rodrigoclc/rastro/hono'
+app.use('*', createHonoMiddleware())
+
+// Express
+import { createExpressMiddleware } from '@rodrigoclc/rastro/express'
+app.use(createExpressMiddleware())
+
+// Fastify, diretamente na instância, sem app.register()
+import { instrumentFastify } from '@rodrigoclc/rastro/fastify'
+instrumentFastify(app)
+```
+
+Os adaptadores enviam método, status, duração e o padrão registrado da rota;
+não enviam URL bruta, query, cabeçalhos ou corpo. A instrumentação genérica do
+SDK continua opcional para traces e métricas. Os adaptadores não coletam
+automaticamente chamadas a `console.log`.
+
+### Enviar somente logs ao Grafana Cloud
+
+Use o endpoint de logs completo da sua stack (incluindo `/otlp/v1/logs`).
+No gerenciador de segredos, configure o token de acesso com escopo
+`logs:write` para essa stack. Base64 não é criptografia.
+
+```dotenv
+OTEL_SERVICE_NAME=minha-api
+RASTRO_ENVIRONMENT=production
+RASTRO_LOGS=true
+RASTRO_TRACES=false
+RASTRO_METRICS=false
+OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=https://<gateway-da-stack>/otlp/v1/logs
+OTEL_EXPORTER_OTLP_LOGS_HEADERS=Authorization=Basic%20<base64-instancia:token>
+```
+
+Em Explore, selecione a fonte de Logs e busque `{service_name="minha-api"}`.
+Não use um token real nos exemplos, arquivos versionados ou histórico do shell.

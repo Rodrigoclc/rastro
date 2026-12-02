@@ -4,7 +4,7 @@ import { defineConfig, type Options } from 'tsup'
 const { version } = JSON.parse(readFileSync('./package.json', 'utf8'))
 
 const shared: Options = {
-  entry: ['src/index.ts', 'src/register.ts', 'src/adonis.ts'],
+  entry: ['src/index.ts', 'src/register.ts', 'src/adonis.ts', 'src/hono.ts', 'src/express.ts', 'src/fastify.ts'],
   target: 'node20',
   platform: 'node',
   sourcemap: true,

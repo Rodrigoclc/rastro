@@ -1,16 +1,16 @@
 # Rastro
 
-Observabilidade pronta para APIs AdonisJS 5, 6 e 7: uma linha no PM2 e um `docker compose up`.
+Observabilidade OpenTelemetry para APIs Node.js: AdonisJS 5, 6 e 7, Hono 4, Express 4/5 e Fastify 5.
 
 O repositório tem duas partes que evoluem juntas:
 
 | Pasta | O que é | Onde roda |
 |---|---|---|
-| [`packages/rastro`](packages/rastro) | Biblioteca `@rodrigoclc/rastro`, que instrumenta APIs AdonisJS 5, 6 e 7 com OpenTelemetry | Em cada aplicação |
+| [`packages/rastro`](packages/rastro) | Biblioteca `@rodrigoclc/rastro`, que instrumenta APIs Node.js com OpenTelemetry | Em cada aplicação |
 | [`server`](server) | Stack central: Caddy, OpenTelemetry Collector e Grafana LGTM, com dashboard e alertas prontos | Num servidor seu |
 
 ```
-apps (Adonis 5/6/7) ──HTTPS + token──▶ Caddy ──▶ Collector ──▶ Tempo (traces)
+apps (Adonis, Hono, Express, Fastify) ──HTTPS + token──▶ Caddy ──▶ Collector ──▶ Tempo (traces)
                                                             ├─▶ Loki (logs)
                                                             └─▶ Prometheus (métricas)
 equipe ──HTTPS + login──▶ Caddy ──▶ Grafana (lê os três)
@@ -34,7 +34,7 @@ O Rastro faz sentido quando:
 
 ## Para conectar uma aplicação
 
-Veja [`packages/rastro/README.md`](packages/rastro/README.md). Em resumo: instalar o pacote, preencher as variáveis de ambiente e adicionar uma flag no `ecosystem.config.js` do PM2.
+Veja [adaptadores e configuração](packages/rastro/README.md#hono-express-e-fastify). Você pode usar o Collector incluído ou o endpoint OTLP do Grafana Cloud diretamente.
 
 ## Para subir o servidor
 

@@ -1,7 +1,7 @@
 {
   "name": "@rodrigoclc/rastro",
-  "version": "0.1.1",
-  "description": "Observabilidade OpenTelemetry pronta para APIs AdonisJS 5, 6 e 7: traces, logs e métricas com uma linha no PM2.",
+  "version": "0.2.0",
+  "description": "Observabilidade OpenTelemetry para APIs Node.js: AdonisJS, Hono, Express e Fastify.",
   "license": "MIT",
   "author": "Rodrigo Castro (https://orodrigodev.com.br)",
   "homepage": "https://github.com/Rodrigoclc/rastro#readme",
@@ -9,6 +9,9 @@
   "keywords": [
     "adonisjs",
     "adonis",
+    "hono",
+    "express",
+    "fastify",
     "opentelemetry",
     "otel",
     "observability",
@@ -59,7 +62,37 @@
         "default": "./dist/adonis.cjs"
       }
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./hono": {
+      "import": {
+        "types": "./dist/hono.d.ts",
+        "default": "./dist/hono.js"
+      },
+      "require": {
+        "types": "./dist/hono.d.cts",
+        "default": "./dist/hono.cjs"
+      }
+    },
+    "./express": {
+      "import": {
+        "types": "./dist/express.d.ts",
+        "default": "./dist/express.js"
+      },
+      "require": {
+        "types": "./dist/express.d.cts",
+        "default": "./dist/express.cjs"
+      }
+    },
+    "./fastify": {
+      "import": {
+        "types": "./dist/fastify.d.ts",
+        "default": "./dist/fastify.js"
+      },
+      "require": {
+        "types": "./dist/fastify.d.cts",
+        "default": "./dist/fastify.cjs"
+      }
+    }
   },
   "files": [
     "dist",
@@ -106,6 +139,22 @@
     "pg": "^8.16.0",
     "pino": "^9.7.0",
     "tsup": "8.5.1",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "hono": "^4.8.0",
+    "express": "^5.0.0",
+    "express4": "npm:express@^4.21.0",
+    "fastify": "^5.0.0"
+  },
+  "peerDependencies": {
+    "hono": "^4.8.0",
+    "fastify": "^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "hono": {
+      "optional": true
+    },
+    "fastify": {
+      "optional": true
+    }
   }
 }
